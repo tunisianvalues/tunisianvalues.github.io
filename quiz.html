@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TunisianValues — Quiz</title>
+  <link rel="icon" type="image/png" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="styless.css" />
+</head>
+<body class="font-poppins antialiased" data-nav-page="none">
+  <div class="tv-ambient" aria-hidden="true">
+    <div class="tv-orb tv-orb-1"></div>
+    <div class="tv-orb tv-orb-2"></div>
+    <div class="tv-orb tv-orb-3"></div>
+    <div class="tv-orb tv-orb-4"></div>
+  </div>
+
+  <div class="tv-shell min-h-[100dvh] flex flex-col">
+    <!-- MINIMAL HEADER (Close / Progress Pill / Lang) -->
+    <header class="tv-header tv-header-quiz">
+      <div class="max-w-2xl lg:max-w-3xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
+        <a href="index.html" class="icon-btn-glass" aria-label="Quitter le test">
+          <i class="bi bi-x-lg text-sm leading-none" aria-hidden="true"></i>
+        </a>
+
+        <div id="question-number" class="px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-xl text-xs font-semibold text-slate-100 tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+          1 / 73
+        </div>
+
+        <div id="tv-lang-slot" class="flex items-center"></div>
+      </div>
+
+      <!-- Thin Neutral Crimson Progress Bar -->
+      <div class="max-w-2xl lg:max-w-3xl mx-auto px-4 sm:px-6 pt-3 pb-1">
+        <div class="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+          <div id="quiz-progress-fill" class="h-full rounded-full bg-gradient-to-r from-rose-500 to-rose-400 transition-all duration-300" style="width: 1%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SINGLE-VIEWPORT QUIZ BODY (Centered Studio on PC / Compact Stack on Mobile) -->
+    <main class="flex-1 w-full max-w-2xl lg:max-w-3xl mx-auto px-4 sm:px-6 py-4 lg:py-8 flex flex-col justify-center">
+      <!-- BOÎTE 1 : QUESTION (STRICTLY UNBIASED — NO AXIS NAME OR COLOR HINT) -->
+      <div id="quiz-box" class="w-full flex flex-col gap-4 lg:gap-5">
+        <div class="glass-card p-6 sm:p-9 lg:p-12 flex flex-col items-center justify-center text-center min-h-[168px] sm:min-h-[210px] lg:min-h-[230px]">
+          <p id="question-text" class="text-[19px] sm:text-[23px] lg:text-[27px] font-semibold text-slate-50 leading-[1.4] tracking-normal max-w-2xl" style="text-wrap: balance;"></p>
+
+          <!-- Context Toggle Button (only shown when context mode enabled & question has note) -->
+          <button
+            type="button"
+            id="context-trigger-btn"
+            onclick="toggleContext(event)"
+            class="hidden mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-400/35 text-xs font-medium text-rose-200 hover:bg-rose-500/25 transition-colors cursor-pointer"
+          >
+            <i class="bi bi-info-circle text-xs leading-none" aria-hidden="true"></i>
+            <span data-tv="quiz_context_toggle">Note de contexte</span>
+          </button>
+
+          <!-- Expandable Context Card -->
+          <div id="context-card" class="hidden mt-4 w-full text-left glass-sub p-4 tv-context-fade">
+            <div class="flex items-start justify-between gap-3 mb-1.5">
+              <h4 id="context-card-title" class="text-xs sm:text-sm font-semibold text-rose-300 leading-snug"></h4>
+              <button type="button" onclick="toggleContext(event)" class="text-slate-400 hover:text-white p-0.5 cursor-pointer flex-shrink-0" aria-label="Fermer">
+                <i class="bi bi-x-lg text-xs leading-none" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p id="context-card-desc" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- 5 SLEEK ANSWER PILLS (Bootstrap validation icons; stacked on mobile, spacious grid on desktop) -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-2.5 lg:gap-3">
+          <button type="button" class="quiz-answer-btn lg:flex-col lg:justify-center lg:text-center lg:gap-3 lg:py-5 lg:px-3" onclick="next_question(1.0)">
+            <span class="flex lg:flex-col items-center gap-3 lg:gap-2.5 min-w-0">
+              <span class="quiz-icon-circle" style="background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.5); color: #34d399;">
+                <i class="bi bi-check-all text-[22px]" aria-hidden="true"></i>
+              </span>
+              <span class="truncate lg:whitespace-normal lg:leading-tight lg:text-xs xl:text-[13px]" data-tv="ans_agree_strong">Tout à fait d'accord</span>
+            </span>
+            <i class="quiz-chev bi bi-chevron-right text-sm lg:hidden leading-none" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" class="quiz-answer-btn lg:flex-col lg:justify-center lg:text-center lg:gap-3 lg:py-5 lg:px-3" onclick="next_question(0.5)">
+            <span class="flex lg:flex-col items-center gap-3 lg:gap-2.5 min-w-0">
+              <span class="quiz-icon-circle" style="background: rgba(52,211,153,0.16); border: 1px solid rgba(52,211,153,0.45); color: #6ee7b7;">
+                <i class="bi bi-check-lg text-[19px]" aria-hidden="true"></i>
+              </span>
+              <span class="truncate lg:whitespace-normal lg:leading-tight lg:text-xs xl:text-[13px]" data-tv="ans_agree">Plutôt d'accord</span>
+            </span>
+            <i class="quiz-chev bi bi-chevron-right text-sm lg:hidden leading-none" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" class="quiz-answer-btn lg:flex-col lg:justify-center lg:text-center lg:gap-3 lg:py-5 lg:px-3" onclick="next_question(0.0)">
+            <span class="flex lg:flex-col items-center gap-3 lg:gap-2.5 min-w-0">
+              <span class="quiz-icon-circle" style="background: rgba(148,163,184,0.18); border: 1px solid rgba(148,163,184,0.42); color: #cbd5e1;">
+                <i class="bi bi-dash-lg text-[18px]" aria-hidden="true"></i>
+              </span>
+              <span class="truncate lg:whitespace-normal lg:leading-tight lg:text-xs xl:text-[13px]" data-tv="ans_neutral">Neutre / Partagé</span>
+            </span>
+            <i class="quiz-chev bi bi-chevron-right text-sm lg:hidden leading-none" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" class="quiz-answer-btn lg:flex-col lg:justify-center lg:text-center lg:gap-3 lg:py-5 lg:px-3" onclick="next_question(-0.5)">
+            <span class="flex lg:flex-col items-center gap-3 lg:gap-2.5 min-w-0">
+              <span class="quiz-icon-circle" style="background: rgba(251,113,133,0.16); border: 1px solid rgba(251,113,133,0.45); color: #fda4af;">
+                <i class="bi bi-x-lg text-[16px]" aria-hidden="true"></i>
+              </span>
+              <span class="truncate lg:whitespace-normal lg:leading-tight lg:text-xs xl:text-[13px]" data-tv="ans_disagree">Plutôt pas d'accord</span>
+            </span>
+            <i class="quiz-chev bi bi-chevron-right text-sm lg:hidden leading-none" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" class="quiz-answer-btn lg:flex-col lg:justify-center lg:text-center lg:gap-3 lg:py-5 lg:px-3" onclick="next_question(-1.0)">
+            <span class="flex lg:flex-col items-center gap-3 lg:gap-2.5 min-w-0">
+              <span class="quiz-icon-circle" style="background: rgba(225,29,72,0.2); border: 1px solid rgba(225,29,72,0.52); color: #fb7185;">
+                <i class="bi bi-x-circle-fill text-[18px]" aria-hidden="true"></i>
+              </span>
+              <span class="truncate lg:whitespace-normal lg:leading-tight lg:text-xs xl:text-[13px]" data-tv="ans_disagree_strong">Pas du tout d'accord</span>
+            </span>
+            <i class="quiz-chev bi bi-chevron-right text-sm lg:hidden leading-none" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- COMPACT FOOTER ROW -->
+        <div class="flex items-center justify-start pt-1">
+          <button id="back_button" type="button" onclick="prev_question()" class="btn-glass px-4 py-2 text-xs sm:text-sm" data-tv="btn_prev">← Précédent</button>
+          <button id="back_button_off" type="button" disabled class="btn-glass px-4 py-2 text-xs sm:text-sm opacity-35 cursor-not-allowed pointer-events-none" data-tv="btn_prev">← Précédent</button>
+        </div>
+      </div>
+
+      <!-- BOÎTE 2 : INTERMISSION (Affiner les résultats) -->
+      <div id="intermission-box" class="hidden glass-card glass-card-ruby p-6 sm:p-9 text-center">
+        <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-300">
+          <i class="bi bi-check-lg text-2xl leading-none" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-50 tracking-tight mb-3" data-tv="quiz_intermission_title">Partie principale terminée !</h2>
+        <p class="text-sm sm:text-[15px] text-slate-300 mb-7 leading-relaxed max-w-md mx-auto" data-tv="quiz_intermission_text">
+          Vous avez répondu à toutes les questions de base. Vous pouvez dès à présent voir vos résultats, ou continuer avec quelques questions contextuelles (optionnelles) sur des sujets spécifiques (Palestine, environnement, héritage historique...) pour affiner votre profil.
+        </p>
+        <div class="flex flex-col gap-3">
+          <button type="button" onclick="skipToResults()" class="btn-crimson w-full py-3.5 px-6 text-sm sm:text-[15px]" data-tv="btn_results_now">
+            Voir mes résultats
+          </button>
+          <button type="button" onclick="startPhase2()" class="btn-glass w-full py-3.5 px-6 text-sm" data-tv="btn_continue_context">
+            Affiner avec les questions contextuelles
+          </button>
+          <button type="button" onclick="enterDuelsFromIntermission()" class="btn-glass w-full py-3.5 px-6 text-sm" data-tv="btn_continue_duels">
+            Passer aux duels bonus (9 face-à-face)
+          </button>
+          <button type="button" onclick="goBackFromIntermission()" class="mt-2 text-xs text-slate-400 hover:text-slate-200 transition-colors cursor-pointer" data-tv="btn_prev">
+            ← Précédent
+          </button>
+        </div>
+      </div>
+
+      <!-- BOÎTE 3 : INTRO DUELS BONUS -->
+      <div id="duels-intro-box" class="hidden glass-card glass-card-ruby p-6 sm:p-9 text-center" style="display:none;">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-50 tracking-tight mb-3" style="text-wrap: balance;" data-tv="duels_intro_title">Duels bonus (optionnel)</h2>
+        <p class="text-sm sm:text-[15px] text-slate-300 mb-7 leading-relaxed max-w-lg mx-auto" data-tv="duels_intro_text">
+          9 face-à-face rapides entre deux camps (débats tunisiens et conflits réels). Ces choix ajoutent uniquement des médaillons à vos résultats sans modifier vos scores.
+        </p>
+
+        <div class="flex flex-col gap-3 max-w-md mx-auto">
+          <button type="button" onclick="startDuels()" class="btn-crimson w-full py-3.5 px-6 text-sm sm:text-[15px]" data-tv="btn_start_duels">
+            Commencer les duels
+          </button>
+          <button type="button" onclick="skipToResults()" class="btn-glass w-full py-3.5 px-6 text-sm" data-tv="btn_skip_to_results">
+            Passer aux résultats
+          </button>
+          <button type="button" onclick="goBackFromDuelsIntro()" class="mt-2 text-xs text-slate-400 hover:text-slate-200 transition-colors cursor-pointer" data-tv="btn_prev">
+            ← Précédent
+          </button>
+        </div>
+      </div>
+
+      <!-- BOÎTE 4 : DUEL VISUEL FACE-À-FACE -->
+      <div id="duel-box" class="hidden w-full flex-col gap-4 lg:gap-5" style="display:none;">
+        <div class="glass-card p-5 sm:p-7 text-center">
+          <p id="duel-question-text" class="text-[18px] sm:text-[22px] lg:text-[25px] font-semibold text-slate-50 leading-[1.35] max-w-2xl mx-auto" style="text-wrap: balance;"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-3 sm:gap-4 items-stretch">
+          <button id="duel-left-btn" type="button" class="duel-camp-card" onclick="chooseDuel('left')">
+            <div id="duel-left-media" class="tv-medallion-frame w-28 h-28 sm:w-[120px] sm:h-[120px] p-[3px] flex items-center justify-center relative flex-shrink-0"></div>
+            <div class="space-y-1">
+              <p id="duel-left-label" class="text-base sm:text-lg font-bold text-slate-50 leading-tight"></p>
+              <p id="duel-left-desc" class="text-xs text-slate-300/80 leading-snug max-w-[220px] mx-auto"></p>
+            </div>
+          </button>
+
+          <div class="duel-vs-divider py-1 sm:py-0" aria-hidden="true">VS</div>
+
+          <button id="duel-right-btn" type="button" class="duel-camp-card" onclick="chooseDuel('right')">
+            <div id="duel-right-media" class="tv-medallion-frame w-28 h-28 sm:w-[120px] sm:h-[120px] p-[3px] flex items-center justify-center relative flex-shrink-0"></div>
+            <div class="space-y-1">
+              <p id="duel-right-label" class="text-base sm:text-lg font-bold text-slate-50 leading-tight"></p>
+              <p id="duel-right-desc" class="text-xs text-slate-300/80 leading-snug max-w-[220px] mx-auto"></p>
+            </div>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center gap-3 pt-1">
+          <button id="duel-neutral-btn" type="button" class="btn-glass w-full sm:w-auto sm:min-w-[240px] px-6 py-3 text-sm" onclick="chooseDuel('neutral')"></button>
+          <div class="w-full flex items-center justify-between gap-3 pt-1">
+            <button id="duel-back-btn" type="button" onclick="prevDuel()" class="btn-glass px-4 py-2 text-xs sm:text-sm" data-tv="btn_prev">← Précédent</button>
+            <button type="button" onclick="skipToResults()" class="text-xs text-slate-400 hover:text-slate-100 transition-colors cursor-pointer px-2 py-2 whitespace-nowrap" data-tv="btn_skip_to_results">
+              Passer aux résultats
+            </button>
+          </div>
+          <p class="hidden sm:block text-[11px] text-slate-500" data-tv="duel_hint_keys">Raccourcis : ← / → pour choisir, Espace pour neutre</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="context_data.js"></script>
+  <script src="duels.js"></script>
+  <script src="calculators.js"></script>
+  <script src="ui_shell.js"></script>
+  <script src="translations.js"></script>
+  <script>
+    const QUIZ_PROGRESS_KEY = "tv_quiz_progress";
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    let normalQuestions = questions.filter((q) => q.category !== "contextual");
+    let contextQuestions = questions.filter((q) => q.category === "contextual");
+    const duelsList = typeof TV_DUELS !== "undefined" && Array.isArray(TV_DUELS) ? TV_DUELS : [];
+
+    let activeQuestions = [];
+    let phase = 1; // 1 = main, 2 = contextual, 3 = duels intro, 4 = duels
+    let answers_map = {};
+    var qn = 0;
+    let duelIdx = 0;
+    let duelChoices = {};
+    let duelsEntry = "intermission";
+    let profileName = "";
+    let _quizFinishing = false;
+    let _duelAdvancing = false;
+
+    function applySavedQuizState(saved, byId) {
+      if (!saved || typeof saved !== "object") return false;
+      const hasArrays = Array.isArray(saved.normalIds) && Array.isArray(saved.contextIds);
+      const rawAnswers = saved.answers && typeof saved.answers === "object" ? saved.answers : {};
+      if (!hasArrays && Object.keys(rawAnswers).length === 0) return false;
+
+      const reconciled =
+        typeof window.reconcileAnswersWithSchema === "function"
+          ? window.reconcileAnswersWithSchema(rawAnswers, saved.questionVersions || null, questions)
+          : { answers: Object.assign({}, rawAnswers), outdatedIds: [], removedIds: [] };
+      const cleanAnswers = reconciled.answers;
+
+      const curNormal = questions.filter((q) => q.category !== "contextual");
+      const curContext = questions.filter((q) => q.category === "contextual");
+      const curNormalSet = new Set(curNormal.map((q) => q.id));
+      const curContextSet = new Set(curContext.map((q) => q.id));
+
+      const exactNormalMatch =
+        hasArrays &&
+        saved.normalIds.length === curNormal.length &&
+        saved.normalIds.every((id) => curNormalSet.has(id));
+      const exactContextMatch =
+        hasArrays &&
+        saved.contextIds.length === curContext.length &&
+        saved.contextIds.every((id) => curContextSet.has(id));
+      const noSchemaMigration =
+        exactNormalMatch && exactContextMatch && (!reconciled.outdatedIds || reconciled.outdatedIds.length === 0);
+
+      if (noSchemaMigration) {
+        normalQuestions = saved.normalIds.map((id) => byId.get(id)).filter(Boolean);
+        contextQuestions = saved.contextIds.map((id) => byId.get(id)).filter(Boolean);
+        phase = [1, 2, 3, 4].includes(saved.phase) ? saved.phase : 1;
+        duelsEntry = saved.duelsEntry === "phase2" ? "phase2" : "intermission";
+        duelChoices =
+          saved.duelChoices && typeof saved.duelChoices === "object"
+            ? Object.assign({}, saved.duelChoices)
+            : {};
+        const savedDuelIdx =
+          typeof saved.duelIdx === "number" && Number.isFinite(saved.duelIdx) ? saved.duelIdx : 0;
+        duelIdx = duelsList.length > 0 ? Math.max(0, Math.min(savedDuelIdx, duelsList.length - 1)) : 0;
+
+        activeQuestions =
+          phase === 2 || (phase >= 3 && duelsEntry === "phase2")
+            ? [...normalQuestions, ...contextQuestions]
+            : [...normalQuestions];
+        const maxIdx = activeQuestions.length;
+        const savedQn = typeof saved.qn === "number" && Number.isFinite(saved.qn) ? saved.qn : 0;
+        qn = Math.max(0, Math.min(savedQn, maxIdx));
+        if (phase === 2 && qn < normalQuestions.length) {
+          phase = 1;
+          activeQuestions = [...normalQuestions];
+        }
+        answers_map = cleanAnswers;
+        profileName = typeof saved.name === "string" ? saved.name.trim() : "";
+        return true;
+      }
+
+      // Migration douce lors d'ajout/suppression de questions ou de changement de version
+      const savedNormalOrder = hasArrays ? saved.normalIds.filter((id) => curNormalSet.has(id)) : [];
+      const savedContextOrder = hasArrays ? saved.contextIds.filter((id) => curContextSet.has(id)) : [];
+
+      const answeredNormalIds = [];
+      const seenN = new Set();
+      savedNormalOrder.forEach((id) => {
+        if (cleanAnswers[id] !== undefined && !seenN.has(id)) {
+          answeredNormalIds.push(id);
+          seenN.add(id);
+        }
+      });
+      curNormal.forEach((q) => {
+        if (cleanAnswers[q.id] !== undefined && !seenN.has(q.id)) {
+          answeredNormalIds.push(q.id);
+          seenN.add(q.id);
+        }
+      });
+      const unansweredNormalIds = curNormal.map((q) => q.id).filter((id) => !seenN.has(id));
+      shuffle(unansweredNormalIds);
+      normalQuestions = answeredNormalIds.concat(unansweredNormalIds).map((id) => byId.get(id)).filter(Boolean);
+
+      const answeredContextIds = [];
+      const seenC = new Set();
+      savedContextOrder.forEach((id) => {
+        if (cleanAnswers[id] !== undefined && !seenC.has(id)) {
+          answeredContextIds.push(id);
+          seenC.add(id);
+        }
+      });
+      curContext.forEach((q) => {
+        if (cleanAnswers[q.id] !== undefined && !seenC.has(q.id)) {
+          answeredContextIds.push(q.id);
+          seenC.add(q.id);
+        }
+      });
+      const unansweredContextIds = curContext.map((q) => q.id).filter((id) => !seenC.has(id));
+      shuffle(unansweredContextIds);
+      contextQuestions = answeredContextIds.concat(unansweredContextIds).map((id) => byId.get(id)).filter(Boolean);
+
+      duelsEntry = saved.duelsEntry === "phase2" ? "phase2" : "intermission";
+      duelChoices =
+        saved.duelChoices && typeof saved.duelChoices === "object"
+          ? Object.assign({}, saved.duelChoices)
+          : {};
+      const savedDuelIdx =
+        typeof saved.duelIdx === "number" && Number.isFinite(saved.duelIdx) ? saved.duelIdx : 0;
+      duelIdx = duelsList.length > 0 ? Math.max(0, Math.min(savedDuelIdx, duelsList.length - 1)) : 0;
+
+      if (unansweredNormalIds.length > 0) {
+        phase = 1;
+        activeQuestions = [...normalQuestions];
+        qn = answeredNormalIds.length;
+      } else if (saved.phase === 2 || (unansweredContextIds.length > 0 && answeredContextIds.length > 0)) {
+        phase = 2;
+        activeQuestions = [...normalQuestions, ...contextQuestions];
+        qn = normalQuestions.length + answeredContextIds.length;
+        duelsEntry = "phase2";
+      } else {
+        phase = [1, 2, 3, 4].includes(saved.phase) ? saved.phase : 1;
+        activeQuestions =
+          phase === 2 || (phase >= 3 && duelsEntry === "phase2")
+            ? [...normalQuestions, ...contextQuestions]
+            : [...normalQuestions];
+        qn = phase === 2 ? normalQuestions.length + answeredContextIds.length : normalQuestions.length;
+      }
+
+      answers_map = cleanAnswers;
+      profileName = typeof saved.name === "string" ? saved.name.trim() : "";
+      return true;
+    }
+
+    function initQuizState() {
+      const byId = new Map(questions.map((q) => [q.id, q]));
+      const stepParam = (new URLSearchParams(window.location.search).get("step") || "").toLowerCase();
+      const validStep = ["main", "context", "duels"].includes(stepParam) ? stepParam : "";
+      let restored = false;
+
+      try {
+        const raw = localStorage.getItem(QUIZ_PROGRESS_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          const stepMatches =
+            !validStep ||
+            (validStep === "main" && saved.phase === 1) ||
+            (validStep === "context" && saved.phase === 2) ||
+            (validStep === "duels" && (saved.phase === 3 || saved.phase === 4));
+          if (stepMatches) {
+            restored = applySavedQuizState(saved, byId);
+          }
+        }
+      } catch (e) {
+        // Fallback below
+      }
+
+      if (!restored && validStep && typeof window.buildQuizResumeState === "function") {
+        try {
+          const latestRaw = localStorage.getItem("tv_latest_results");
+          if (latestRaw) {
+            const latest = JSON.parse(latestRaw);
+            if (latest && (latest.answers || latest.axes)) {
+              const resumeState = window.buildQuizResumeState(latest, validStep);
+              restored = applySavedQuizState(resumeState, byId);
+              if (restored) saveQuizProgress();
+            }
+          }
+        } catch (e) {
+          // Fallback to fresh quiz
+        }
+      }
+
+      if (!restored) {
+        shuffle(normalQuestions);
+        shuffle(contextQuestions);
+        activeQuestions = [...normalQuestions];
+        phase = 1;
+        answers_map = {};
+        qn = 0;
+        duelIdx = 0;
+        duelChoices = {};
+        duelsEntry = "intermission";
+        profileName = "";
+      }
+    }
+
+    function saveQuizProgress() {
+      try {
+        localStorage.setItem(
+          QUIZ_PROGRESS_KEY,
+          JSON.stringify({
+            normalIds: normalQuestions.map((q) => q.id),
+            contextIds: contextQuestions.map((q) => q.id),
+            qn,
+            phase,
+            duelIdx,
+            duelChoices,
+            duelsEntry,
+            answers: answers_map,
+            questionVersions:
+              typeof window.getQuestionSchemaVersions === "function"
+                ? window.getQuestionSchemaVersions(questions)
+                : undefined,
+            name: profileName,
+            updatedAt: Date.now(),
+          }),
+        );
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    initQuizState();
+
+    function isNonTunisianContextEnabled() {
+      const saved = localStorage.getItem("tv_show_context");
+      if (saved !== null) return saved === "true";
+      const country = localStorage.getItem("tv_user_country") || "tn";
+      const lang = (window.TV && window.TV.getLang()) || "fr";
+      return country !== "tn" || lang === "en";
+    }
+
+    function escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function buildWholeWordRegex(kw) {
+      const escaped = escapeRegExp(kw);
+      try {
+        return new RegExp(`(?<![\\p{L}\\p{N}])(${escaped})(?![\\p{L}\\p{N}])`, "iu");
+      } catch (e) {
+        return new RegExp(`\\b(${escaped})\\b`, "i");
+      }
+    }
+
+    function formatQuestionWithContextHighlight(rawText, qId, lang) {
+      if (!isNonTunisianContextEnabled() || !window.TV_CONTEXT || !window.TV_CONTEXT[qId]) {
+        return rawText;
+      }
+      const ctx = window.TV_CONTEXT[qId];
+      const keywords = (lang === "en" ? ctx.keywords_en : ctx.keywords_fr) || [];
+      if (!keywords || keywords.length === 0) return rawText;
+
+      let formattedText = rawText;
+      const sortedKeywords = [...keywords].sort((a, b) => b.length - a.length);
+      for (const kw of sortedKeywords) {
+        const regex = buildWholeWordRegex(kw);
+        if (regex.test(formattedText)) {
+          formattedText = formattedText.replace(
+            regex,
+            `<span class="tv-context-highlight" onclick="toggleContext(event)">$1<span class="tv-context-badge-icon" aria-hidden="true">i</span></span>`,
+          );
+          break;
+        }
+      }
+      return formattedText;
+    }
+
+    function toggleContext(e) {
+      if (e) e.stopPropagation();
+      const currentQ = activeQuestions[qn];
+      if (!currentQ || !window.TV_CONTEXT || !window.TV_CONTEXT[currentQ.id]) return;
+      const card = document.getElementById("context-card");
+      if (card) card.classList.toggle("hidden");
+    }
+
+    function setVisibleBox(activeId) {
+      const boxes = [
+        ["quiz-box", "flex"],
+        ["intermission-box", "block"],
+        ["duels-intro-box", "block"],
+        ["duel-box", "flex"],
+      ];
+      boxes.forEach(([id, displayMode]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === activeId) {
+          el.classList.remove("hidden");
+          el.style.display = displayMode;
+        } else {
+          el.classList.add("hidden");
+          el.style.display = "none";
+        }
+      });
+    }
+
+    function init_question(preserveContext) {
+      if (phase === 3) {
+        showDuelsIntro();
+        return;
+      }
+      if (phase === 4) {
+        renderDuel();
+        return;
+      }
+      if (qn >= normalQuestions.length && phase === 1) {
+        qn = normalQuestions.length;
+        const allContextDone =
+          contextQuestions.length > 0 && contextQuestions.every((item) => answers_map[item.id] !== undefined);
+        const allDuelsDone =
+          duelsList.length === 0 || duelsList.every((item) => duelChoices[item.id] !== undefined);
+        if (allContextDone && allDuelsDone) {
+          results();
+          return;
+        }
+        showIntermission();
+        return;
+      }
+      if (qn >= activeQuestions.length && phase === 2) {
+        qn = activeQuestions.length;
+        const allDuelsDone =
+          duelsList.length === 0 || duelsList.every((item) => duelChoices[item.id] !== undefined);
+        if (!allDuelsDone) {
+          duelsEntry = "phase2";
+          phase = 3;
+          saveQuizProgress();
+          showDuelsIntro();
+        } else {
+          results();
+        }
+        return;
+      }
+
+      setVisibleBox("quiz-box");
+
+      const q = activeQuestions[qn];
+      if (!q || !q.id) {
+        results();
+        return;
+      }
+      const currentLang = (window.TV && window.TV.getLang()) || "fr";
+
+      const contextCard = document.getElementById("context-card");
+      const contextBtn = document.getElementById("context-trigger-btn");
+      const wasContextOpen = Boolean(preserveContext && contextCard && !contextCard.classList.contains("hidden"));
+
+      const hasContext = Boolean(window.TV_CONTEXT && window.TV_CONTEXT[q.id]);
+      const showContext = isNonTunisianContextEnabled() && hasContext;
+
+      if (contextBtn) contextBtn.classList.toggle("hidden", !showContext);
+
+      if (contextCard) {
+        if (showContext && wasContextOpen) {
+          contextCard.classList.remove("hidden");
+        } else {
+          contextCard.classList.add("hidden");
+        }
+      }
+
+      if (showContext) {
+        const ctx = window.TV_CONTEXT[q.id];
+        document.getElementById("context-card-title").textContent =
+          currentLang === "en" ? ctx.title_en || ctx.title_fr : ctx.title_fr;
+        document.getElementById("context-card-desc").textContent =
+          currentLang === "en" ? ctx.desc_en || ctx.desc_fr : ctx.desc_fr;
+      }
+
+      let text = q.question;
+      if (currentLang === "en" && window.TV) {
+        const enText = window.TV.getQuestion(q.id);
+        if (enText) text = enText;
+      }
+      document.getElementById("question-text").innerHTML =
+        formatQuestionWithContextHighlight(text, q.id, currentLang);
+
+      const total = activeQuestions.length;
+      document.getElementById("question-number").textContent = `${qn + 1} / ${total}`;
+
+      const pct = Math.min(100, Math.max(1, ((qn + 1) / total) * 100));
+      const fill = document.getElementById("quiz-progress-fill");
+      if (fill) fill.style.width = `${pct}%`;
+
+      if (qn === 0) {
+        document.getElementById("back_button").style.display = "none";
+        document.getElementById("back_button_off").style.display = "inline-flex";
+      } else {
+        document.getElementById("back_button").style.display = "inline-flex";
+        document.getElementById("back_button_off").style.display = "none";
+      }
+    }
+
+    function buildDuelMediaHTML(camp) {
+      const safeTint = camp.tint || "rgba(148, 163, 184, 0.24)";
+      const mono = camp.monogram || "?";
+      const label = ((window.TV && window.TV.getLang()) === "en" ? camp.label_en : camp.label_fr) || camp.label_fr;
+      return `
+        <div class="tv-monogram-coin text-2xl sm:text-[26px]" style="--coin-tint:${safeTint};">${mono}</div>
+        <img
+          src="icons/${camp.id}.png"
+          alt="${label}"
+          class="rounded-full object-cover"
+          style="position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);"
+          onload="if(this.previousElementSibling)this.previousElementSibling.style.display='none';"
+          onerror="this.remove();"
+        />`;
+    }
+
+    function showDuelsIntro() {
+      if (duelsList.length === 0) {
+        results();
+        return;
+      }
+      phase = 3;
+      setVisibleBox("duels-intro-box");
+      const currentLang = (window.TV && window.TV.getLang()) || "fr";
+      document.getElementById("question-number").textContent =
+        currentLang === "en" ? "Bonus duels" : "Duels bonus";
+      const fill = document.getElementById("quiz-progress-fill");
+      if (fill) fill.style.width = "100%";
+    }
+
+    function enterDuelsFromIntermission() {
+      duelsEntry = "intermission";
+      phase = 3;
+      saveQuizProgress();
+      showDuelsIntro();
+    }
+
+    function startDuels() {
+      if (duelsList.length === 0) {
+        results();
+        return;
+      }
+      phase = 4;
+      duelIdx = Math.max(0, Math.min(duelIdx, duelsList.length - 1));
+      saveQuizProgress();
+      renderDuel();
+    }
+
+    function renderDuel() {
+      if (duelIdx >= duelsList.length) {
+        results();
+        return;
+      }
+      const d = duelsList[duelIdx];
+      if (!d) {
+        results();
+        return;
+      }
+      setVisibleBox("duel-box");
+      const lang = (window.TV && window.TV.getLang()) || "fr";
+      const isEn = lang === "en";
+
+      document.getElementById("duel-question-text").textContent = isEn ? d.question_en : d.question_fr;
+
+      document.getElementById("duel-left-media").innerHTML = buildDuelMediaHTML(d.left);
+      document.getElementById("duel-left-label").textContent = isEn ? d.left.label_en : d.left.label_fr;
+      const leftDesc = (isEn ? d.left.desc_en : d.left.desc_fr) || "";
+      const leftDescEl = document.getElementById("duel-left-desc");
+      leftDescEl.textContent = leftDesc;
+      leftDescEl.classList.toggle("hidden", !leftDesc);
+
+      document.getElementById("duel-right-media").innerHTML = buildDuelMediaHTML(d.right);
+      document.getElementById("duel-right-label").textContent = isEn ? d.right.label_en : d.right.label_fr;
+      const rightDesc = (isEn ? d.right.desc_en : d.right.desc_fr) || "";
+      const rightDescEl = document.getElementById("duel-right-desc");
+      rightDescEl.textContent = rightDesc;
+      rightDescEl.classList.toggle("hidden", !rightDesc);
+
+      const neutralBtn = document.getElementById("duel-neutral-btn");
+      neutralBtn.textContent = isEn ? d.neutral_en : d.neutral_fr;
+
+      const chosen = duelChoices[d.id];
+      document.getElementById("duel-left-btn").classList.toggle("selected", chosen === d.left.id);
+      document.getElementById("duel-right-btn").classList.toggle("selected", chosen === d.right.id);
+      neutralBtn.classList.toggle("ring-1", chosen === "neutral");
+      neutralBtn.classList.toggle("ring-rose-400/60", chosen === "neutral");
+
+      document.getElementById("question-number").textContent = `${duelIdx + 1} / ${duelsList.length}`;
+      const fill = document.getElementById("quiz-progress-fill");
+      if (fill) {
+        const pct = Math.min(100, Math.max(8, ((duelIdx + 1) / duelsList.length) * 100));
+        fill.style.width = `${pct}%`;
+      }
+    }
+
+    function chooseDuel(side) {
+      if (_quizFinishing || _duelAdvancing) return;
+      const d = duelsList[duelIdx];
+      if (!d) {
+        results();
+        return;
+      }
+      _duelAdvancing = true;
+      const val = side === "left" ? d.left.id : side === "right" ? d.right.id : "neutral";
+      duelChoices[d.id] = val;
+
+      document.getElementById("duel-left-btn").classList.toggle("selected", side === "left");
+      document.getElementById("duel-right-btn").classList.toggle("selected", side === "right");
+      const neutralBtn = document.getElementById("duel-neutral-btn");
+      neutralBtn.classList.toggle("ring-1", side === "neutral");
+      neutralBtn.classList.toggle("ring-rose-400/60", side === "neutral");
+
+      setTimeout(() => {
+        duelIdx++;
+        saveQuizProgress();
+        _duelAdvancing = false;
+        if (duelIdx >= duelsList.length) {
+          results();
+        } else {
+          renderDuel();
+        }
+      }, 150);
+    }
+
+    function prevDuel() {
+      if (_duelAdvancing) return;
+      if (duelIdx > 0) {
+        duelIdx--;
+        saveQuizProgress();
+        renderDuel();
+      } else {
+        phase = 3;
+        saveQuizProgress();
+        showDuelsIntro();
+      }
+    }
+
+    function goBackFromDuelsIntro() {
+      if (duelsEntry === "phase2" && contextQuestions.length > 0) {
+        phase = 2;
+        activeQuestions = [...normalQuestions, ...contextQuestions];
+        qn = Math.max(0, activeQuestions.length - 1);
+        saveQuizProgress();
+        init_question(false);
+      } else {
+        phase = 1;
+        activeQuestions = [...normalQuestions];
+        qn = normalQuestions.length;
+        saveQuizProgress();
+        showIntermission();
+      }
+    }
+
+    document.addEventListener("tv:langchange", function () {
+      if (phase === 4) {
+        renderDuel();
+      } else if (phase === 3) {
+        showDuelsIntro();
+      } else if (document.getElementById("quiz-box").style.display !== "none") {
+        init_question(true);
+      }
+    });
+
+    init_question(false);
+
+    function next_question(mult) {
+      if (_quizFinishing) return;
+      if (phase === 1 && qn >= normalQuestions.length) return;
+      if (phase >= 3) return;
+      if (qn >= activeQuestions.length) {
+        const allDuelsDone =
+          duelsList.length === 0 || duelsList.every((item) => duelChoices[item.id] !== undefined);
+        if (phase === 2 && !allDuelsDone) {
+          duelsEntry = "phase2";
+          phase = 3;
+          saveQuizProgress();
+          showDuelsIntro();
+        } else {
+          results();
+        }
+        return;
+      }
+      const currentQ = activeQuestions[qn];
+      if (currentQ && currentQ.id) answers_map[currentQ.id] = mult;
+
+      qn++;
+      saveQuizProgress();
+      init_question(false);
+    }
+
+    function prev_question() {
+      if (qn === 0) return;
+      qn--;
+      if (phase === 2 && qn < normalQuestions.length) {
+        phase = 1;
+        activeQuestions = [...normalQuestions];
+      }
+      saveQuizProgress();
+      init_question(false);
+    }
+
+    function showIntermission() {
+      setVisibleBox("intermission-box");
+      const currentLang = (window.TV && window.TV.getLang()) || "fr";
+      document.getElementById("question-number").textContent =
+        currentLang === "en" ? `${normalQuestions.length} / ${normalQuestions.length}` : `${normalQuestions.length} / ${normalQuestions.length}`;
+      const fill = document.getElementById("quiz-progress-fill");
+      if (fill) fill.style.width = "100%";
+    }
+
+    function goBackFromIntermission() {
+      if (qn === 0) return;
+      qn--;
+      phase = 1;
+      activeQuestions = [...normalQuestions];
+      saveQuizProgress();
+      init_question(false);
+    }
+
+    function startPhase2() {
+      if (contextQuestions.length === 0) {
+        if (duelsList.length > 0) {
+          enterDuelsFromIntermission();
+        } else {
+          results();
+        }
+        return;
+      }
+      const answeredW2 = contextQuestions.filter((q) => answers_map[q.id] !== undefined);
+      const unansweredW2 = contextQuestions.filter((q) => answers_map[q.id] === undefined);
+      if (answeredW2.length > 0 && unansweredW2.length > 0) {
+        contextQuestions = [...answeredW2, ...unansweredW2];
+        qn = normalQuestions.length + answeredW2.length;
+      } else if (answeredW2.length > 0 && unansweredW2.length === 0) {
+        qn = normalQuestions.length + answeredW2.length;
+      } else {
+        qn = normalQuestions.length;
+      }
+      phase = 2;
+      activeQuestions = [...normalQuestions, ...contextQuestions];
+      saveQuizProgress();
+      init_question(false);
+    }
+
+    function skipToResults() {
+      results();
+    }
+
+    function results() {
+      if (_quizFinishing) return;
+      _quizFinishing = true;
+
+      const finalAnswers = {};
+      questions.forEach((q) => {
+        if (q && q.id && answers_map[q.id] !== undefined) {
+          finalAnswers[q.id] = answers_map[q.id];
+        }
+      });
+
+      const computed =
+        typeof window.computeProfileFromAnswers === "function"
+          ? window.computeProfileFromAnswers(finalAnswers, duelChoices, questions, duelsList)
+          : null;
+
+      const schemaVersions =
+        typeof window.getQuestionSchemaVersions === "function"
+          ? window.getQuestionSchemaVersions(questions)
+          : undefined;
+
+      let resultsPayload;
+      if (computed) {
+        resultsPayload = {
+          name: profileName || "",
+          axes: computed.axes,
+          icons: computed.icons,
+          answers: finalAnswers,
+          duelChoices: computed.duelChoices,
+          stages: computed.stages,
+          questionVersions: schemaVersions,
+          timestamp: Date.now(),
+        };
+      } else {
+        resultsPayload = {
+          name: profileName || "",
+          axes: {},
+          icons: [],
+          answers: finalAnswers,
+          duelChoices: Object.assign({}, duelChoices),
+          questionVersions: schemaVersions,
+          timestamp: Date.now(),
+        };
+      }
+
+      try {
+        localStorage.setItem("tv_latest_results", JSON.stringify(resultsPayload));
+        localStorage.removeItem(QUIZ_PROGRESS_KEY);
+      } catch (e) {
+        console.error("Erreur d'enregistrement dans localStorage:", e);
+      }
+
+      location.href = "results.html";
+    }
+
+    // Desktop keyboard shortcuts (quiz 1-5 / Backspace, duels ←/→/1/2/Space/Backspace)
+    document.addEventListener("keydown", function (e) {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
+      if (phase === 4 && document.getElementById("duel-box").style.display !== "none") {
+        if (e.key === "ArrowLeft" || e.key === "1") {
+          e.preventDefault();
+          chooseDuel("left");
+        } else if (e.key === "ArrowRight" || e.key === "2") {
+          e.preventDefault();
+          chooseDuel("right");
+        } else if (e.key === " " || e.key === "3") {
+          e.preventDefault();
+          chooseDuel("neutral");
+        } else if (e.key === "Backspace") {
+          e.preventDefault();
+          prevDuel();
+        }
+        return;
+      }
+
+      const quizVisible = document.getElementById("quiz-box").style.display !== "none";
+      if (!quizVisible) return;
+      const keyMap = { "1": 1.0, "2": 0.5, "3": 0.0, "4": -0.5, "5": -1.0 };
+      if (Object.prototype.hasOwnProperty.call(keyMap, e.key)) {
+        next_question(keyMap[e.key]);
+      } else if ((e.key === "ArrowLeft" || e.key === "Backspace") && qn > 0) {
+        e.preventDefault();
+        prev_question();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TunisianValues — Votre Hémicycle</title>
+  <link rel="icon" type="image/png" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="styless.css" />
+  <style>
+    .seat-dot {
+      transition: transform 0.16s ease, opacity 0.18s ease, filter 0.16s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+      cursor: pointer;
+    }
+    .seat-dot:hover {
+      transform: scale(1.42);
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.52));
+    }
+    .party-row {
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+      user-select: none;
+    }
+    .coalition-card {
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+    }
+    .coalition-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+    .coalition-card.active-coalition {
+      border-color: rgba(251, 113, 133, 0.75) !important;
+      background:
+        radial-gradient(120% 90% at 15% 0%, rgba(244, 63, 94, 0.25) 0%, rgba(225, 29, 72, 0) 65%),
+        rgba(28, 16, 28, 0.62) !important;
+      box-shadow: 0 0 28px -10px rgba(225, 29, 72, 0.72);
+    }
+    .pact-chip {
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pact-chip.selected {
+      border-color: rgba(251, 113, 133, 0.72);
+      background: rgba(225, 29, 72, 0.22);
+      box-shadow: 0 0 18px -8px rgba(225, 29, 72, 0.75);
+    }
+    #seat-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+    }
+    #seat-tooltip.visible {
+      opacity: 1;
+    }
+    #export-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(4, 6, 12, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+    }
+    #export-preview-inner {
+      transform-origin: top left;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="font-poppins antialiased" data-nav-page="hemicycle">
+  <div class="tv-ambient" aria-hidden="true">
+    <div class="tv-orb tv-orb-1"></div>
+    <div class="tv-orb tv-orb-2"></div>
+    <div class="tv-orb tv-orb-3"></div>
+    <div class="tv-orb tv-orb-4"></div>
+  </div>
+
+  <div class="tv-shell tv-page-pad">
+    <!-- ADAPTIVE HEADER -->
+    <header class="tv-header">
+      <div class="tv-header-inner max-w-6xl">
+        <a href="index.html" class="tv-logo-bare flex-shrink-0" aria-label="TunisianValues">
+          <img src="TUNISIAN VALUES.png" alt="TunisianValues" class="h-8 lg:h-[30px] w-auto block" />
+        </a>
+        <nav id="tv-desktop-nav-slot"></nav>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <a href="results.html" id="nav-back-results" class="btn-glass px-3.5 py-2 text-xs whitespace-nowrap lg:hidden">
+            <span data-tv="hemicycle_back_results">← Résultats</span>
+          </a>
+          <div id="tv-lang-slot" class="flex items-center"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 lg:pt-7 flex-1">
+      <div id="hemicycle-container" class="space-y-5 lg:space-y-6">
+        <!-- HEADER ROW -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
+          <div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-50 tracking-tight" data-tv="hemicycle_title">Votre hémicycle</h1>
+            <p class="text-xs sm:text-sm text-slate-300/85 mt-1" data-tv="hemicycle_subtitle">Assemblée des Représentants du Peuple · 217 sièges</p>
+          </div>
+          <button id="btn-export-card" type="button" class="btn-crimson px-5 py-2.5 text-xs sm:text-sm self-start sm:self-auto whitespace-nowrap">
+            <i class="bi bi-download text-sm leading-none" aria-hidden="true"></i>
+            <span data-tv="hemicycle_btn_export">Exporter</span>
+          </button>
+        </div>
+
+        <div id="parliament-lead-box" class="glass-card glass-card-sky p-4 sm:p-5 lg:px-6 text-xs sm:text-sm text-slate-100 leading-relaxed" data-tv="hemicycle_loading">
+          Calcul de la composition parlementaire en cours…
+        </div>
+
+        <!-- CARD 1: HEMICYCLE + BREAKDOWN (PARTIES / BLOCS) -->
+        <section class="glass-card p-5 sm:p-7 lg:p-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
+            <div class="lg:col-span-7 flex flex-col items-center justify-center">
+              <div id="hemicycle-svg-wrap" class="relative w-full max-w-[540px] aspect-[540/320]">
+                <svg id="hemicycle-svg" viewBox="0 0 540 320" class="w-full h-full overflow-visible"></svg>
+                <div id="seat-tooltip" class="glass-sub px-3 py-2 text-xs shadow-2xl border border-white/20" style="border-radius:12px;background:rgba(10,13,24,0.92);"></div>
+              </div>
+              <button id="btn-reset-view" type="button" onclick="resetCoalitionFilter()" class="hidden mt-3 btn-glass px-4 py-1.5 text-xs text-rose-200 border-rose-400/40" data-tv="hemicycle_reset_view">
+                Réinitialiser la sélection
+              </button>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col justify-center">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <p class="text-xs font-medium text-slate-300" data-tv="hemicycle_groups_label">Répartition parlementaire</p>
+                <div class="inline-flex items-center p-0.5 rounded-full bg-white/[0.05] border border-white/10" role="tablist">
+                  <button type="button" id="btn-view-parties" onclick="setHemicycleViewMode('parties')" class="px-3 py-1 rounded-full text-[11px] font-medium transition-all text-white bg-rose-500/35 border border-rose-400/50" data-tv="hemicycle_view_parties">Par partis</button>
+                  <button type="button" id="btn-view-blocs" onclick="setHemicycleViewMode('blocs')" class="px-3 py-1 rounded-full text-[11px] font-medium transition-all text-slate-300 border border-transparent" data-tv="hemicycle_view_blocs">Par blocs</button>
+                </div>
+              </div>
+
+              <div id="parties-list" class="space-y-2"></div>
+
+              <!-- Inline Bloc Editor (only visible when editing a bloc) -->
+              <div id="bloc-editor-panel" class="hidden mt-3 glass-sub p-3.5 space-y-3 border border-rose-400/35" style="border-radius:14px;">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-rose-200" data-tv="hemicycle_edit_bloc">Personnaliser le bloc</span>
+                  <button type="button" onclick="closeBlocEditor()" class="text-slate-400 hover:text-white text-xs"><i class="bi bi-x-lg"></i></button>
+                </div>
+                <input id="bloc-edit-name" type="text" maxlength="40" class="tv-input text-xs py-2" data-tv="hemicycle_bloc_name_ph" placeholder="Nom du bloc parlementaire" />
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="btn-glass px-3 py-1.5 text-[11px] cursor-pointer">
+                    <i class="bi bi-image text-xs"></i>
+                    <span data-tv="hemicycle_logo_upload">Importer un logo</span>
+                    <input id="bloc-edit-logo-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="resetEditingBloc()" class="text-[11px] text-slate-400 hover:text-slate-200 px-2 py-1" data-tv="hemicycle_logo_reset">Réinitialiser</button>
+                    <button type="button" onclick="saveEditingBloc()" class="btn-crimson px-3.5 py-1.5 text-[11px]" data-tv="hemicycle_save">Enregistrer</button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="mt-3.5 pt-3 border-t border-white/10 text-[11px] text-slate-400" data-tv="hemicycle_hover_hint">
+                Survolez un siège ou sélectionnez un groupe pour l'isoler.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 2: COALITIONS & PACTOMETER -->
+        <section class="glass-card p-5 sm:p-7 lg:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-lg lg:text-xl font-semibold text-slate-50" data-tv="hemicycle_coalitions_title">Majorités & Pactomètre</h2>
+              <p class="text-xs sm:text-sm text-slate-300/80 mt-0.5" data-tv="hemicycle_coalitions_sub">Activez une coalition ou composez votre propre majorité parlementaire.</p>
+            </div>
+            <button id="btn-toggle-pactometer" type="button" onclick="togglePactometer()" class="btn-glass px-4 py-2 text-xs self-start sm:self-auto whitespace-nowrap">
+              <i class="bi bi-diagram-3 text-xs leading-none" aria-hidden="true"></i>
+              <span id="pactometer-toggle-label" data-tv="hemicycle_pactometer_open">Composer une coalition</span>
+            </button>
+          </div>
+
+          <!-- Interactive Pactometer Drawer -->
+          <div id="pactometer-panel" class="hidden glass-sub p-4 sm:p-5 mb-5 space-y-4 border border-white/15">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex-1 flex flex-wrap items-center gap-2.5">
+                <input id="pact-name-input" type="text" maxlength="44" class="tv-input text-xs py-2 flex-1 min-w-[180px]" data-tv="hemicycle_coalition_name_ph" placeholder="Nom de la coalition…" />
+                <label class="btn-glass px-3 py-2 text-[11px] cursor-pointer whitespace-nowrap">
+                  <i class="bi bi-image text-xs"></i>
+                  <span data-tv="hemicycle_logo_upload">Importer un logo</span>
+                  <input id="pact-logo-file" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="pact-logo-clear" type="button" onclick="clearPactLogo()" class="hidden text-[11px] text-slate-400 hover:text-rose-300 px-1.5" title="Reset"><i class="bi bi-trash"></i></button>
+              </div>
+              <button type="button" onclick="applyPactometerCoalition()" class="btn-crimson px-5 py-2 text-xs whitespace-nowrap" data-tv="hemicycle_coalition_apply">Appliquer</button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span id="pact-status-text" class="font-medium text-slate-300"></span>
+                <span id="pact-compat-badge" class="hidden text-[11px] font-medium text-amber-300 bg-amber-500/15 border border-amber-400/35 px-2.5 py-0.5 rounded-full"></span>
+              </div>
+              <div class="relative w-full h-2.5 rounded-full bg-white/10 overflow-hidden bar-shadow">
+                <div id="pact-progress-bar" class="h-full flex transition-all duration-200"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-white/75" style="left:50.23%;" title="109"></div>
+              </div>
+            </div>
+
+            <div id="pact-chips-grid" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="coalitions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+          <!-- Inline Coalition Rename / Logo Editor (only shown when editing an active coalition card) -->
+          <div id="coalition-editor-panel" class="hidden mt-4 glass-sub p-4 space-y-3 border border-rose-400/35">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-rose-200" data-tv="hemicycle_edit_coalition">Renommer / logo</span>
+              <button type="button" onclick="closeCoalitionEditor()" class="text-slate-400 hover:text-white text-xs"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="coalition-edit-name" type="text" maxlength="44" class="tv-input text-xs py-2 flex-1" data-tv="hemicycle_coalition_name_ph" placeholder="Nom de la coalition…" />
+              <div class="flex items-center gap-2">
+                <label class="btn-glass px-3 py-2 text-[11px] cursor-pointer whitespace-nowrap">
+                  <i class="bi bi-image text-xs"></i>
+                  <span data-tv="hemicycle_logo_upload">Importer un logo</span>
+                  <input id="coalition-edit-logo-file" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button type="button" onclick="resetEditingCoalition()" class="text-[11px] text-slate-400 hover:text-slate-200 px-2 py-1" data-tv="hemicycle_logo_reset">Réinitialiser</button>
+                <button type="button" onclick="saveEditingCoalition()" class="btn-crimson px-4 py-2 text-[11px]" data-tv="hemicycle_save">Enregistrer</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 3: PRIORITIES (7 SLIDERS) -->
+        <section class="glass-card p-5 sm:p-7 lg:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-lg lg:text-xl font-semibold text-slate-50" data-tv="hemicycle_priorities_title">Vos priorités par axe</h2>
+              <p class="text-xs sm:text-sm text-slate-300/80 mt-0.5" data-tv="hemicycle_priorities_sub">Ajustez l'importance de chaque axe pour moduler les 217 sièges.</p>
+            </div>
+            <button type="button" onclick="resetAxisWeights()" class="btn-glass px-4 py-2 text-xs self-start sm:self-auto whitespace-nowrap" data-tv="refine_reset">Réinitialiser</button>
+          </div>
+          <div id="priorities-container" class="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-5"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- HIDDEN CAPTURE AREA -->
+  <div id="capture-area" style="position:absolute;left:-10000px;top:0;width:1000px;z-index:-1;overflow:hidden;"></div>
+
+  <!-- EXPORT MODAL -->
+  <div id="export-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" data-tv="hemicycle_export_title">Exporter la carte de l'hémicycle</div>
+          <div class="modal-sub" data-tv="hemicycle_export_sub">Personnalisez l'aperçu avant téléchargement</div>
+        </div>
+        <button id="export-modal-close" type="button" class="icon-btn-glass flex-shrink-0" style="width:34px;height:34px;" aria-label="Fermer">
+          <i class="bi bi-x-lg text-xs leading-none" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-opts">
+        <div class="opts-row">
+          <label class="opt-chip" id="hemi-pill-blocs">
+            <input type="checkbox" id="hemi-opt-blocs" />
+            <span data-tv="hemicycle_export_opt_blocs">Vue par blocs parlementaires</span>
+          </label>
+          <label class="opt-chip active" id="hemi-pill-coalition">
+            <input type="checkbox" id="hemi-opt-coalition" checked />
+            <span data-tv="hemicycle_export_opt_coalition">Inclure la coalition sélectionnée</span>
+          </label>
+          <label class="opt-chip active" id="hemi-pill-list">
+            <input type="checkbox" id="hemi-opt-list" checked />
+            <span data-tv="hemicycle_export_opt_list">Détail des sièges</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-preview">
+        <div class="preview-label" data-tv="export_preview_label">Prévisualisation</div>
+        <div id="export-preview-wrap">
+          <div id="export-preview-inner"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="export-modal-cancel" type="button" class="btn-glass px-5 py-2.5 text-xs" data-tv="btn_cancel">Annuler</button>
+        <button id="export-modal-dl" type="button" class="btn-crimson px-6 py-2.5 text-xs">
+          <i class="bi bi-download text-sm leading-none" aria-hidden="true"></i>
+          <span data-tv="hemicycle_export_dl">Télécharger en PNG</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="ui_shell.js"></script>
+  <script src="translations.js"></script>
+  <script src="questions.js"></script>
+  <script src="data.js"></script>
+  <script src="calculators.js"></script>
+  <script src="hemicycle.js"></script>
+  <script src="hemicycle_export.js"></script>
+</body>
+</html>

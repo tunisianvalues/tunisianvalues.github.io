@@ -1,0 +1,12 @@
+{
+  "name": "tunisianvalues",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TunisianValues static political compass web application",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"console.log('Static site ready — no build step required')\"",
+    "lint": "node --check server.js data.js results.js hemicycle.js translations.js calculators.js questions.js"
+  }
+}

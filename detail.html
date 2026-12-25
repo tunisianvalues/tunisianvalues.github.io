@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TunisianValues — Détail du profil</title>
+  <link rel="icon" type="image/png" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="styless.css" />
+</head>
+<body class="font-poppins antialiased" data-nav-page="results">
+  <div class="tv-ambient" aria-hidden="true">
+    <div class="tv-orb tv-orb-1"></div>
+    <div class="tv-orb tv-orb-2"></div>
+    <div class="tv-orb tv-orb-3"></div>
+    <div class="tv-orb tv-orb-4"></div>
+  </div>
+
+  <div class="tv-shell tv-page-pad">
+    <!-- ADAPTIVE HEADER -->
+    <header class="tv-header">
+      <div class="tv-header-inner max-w-6xl">
+        <a href="index.html" class="tv-logo-bare flex-shrink-0" aria-label="TunisianValues">
+          <img src="TUNISIAN VALUES.png" alt="TunisianValues" class="h-8 lg:h-[30px] w-auto block" />
+        </a>
+        <nav id="tv-desktop-nav-slot"></nav>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <a href="results.html" id="nav-back-results" class="btn-glass px-3.5 py-2 text-xs whitespace-nowrap lg:hidden">
+            <span data-tv="hemicycle_back_results">← Résultats</span>
+          </a>
+          <div id="tv-lang-slot" class="flex items-center"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN: Wide 2-column Dossier on Desktop -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 lg:pt-7 flex-1">
+      <div id="detail-container" class="space-y-5">
+        <!-- Injecté par detail.js -->
+      </div>
+    </main>
+  </div>
+
+  <script src="ui_shell.js"></script>
+  <script src="translations.js"></script>
+  <script src="questions.js"></script>
+  <script src="data.js"></script>
+  <script src="calculators.js"></script>
+  <script src="detail.js"></script>
+</body>
+</html>
